@@ -42,6 +42,7 @@ function createGame() {
       dir: 'up',
       speed: GHOST_SPEED,
       kind: g.kind,
+      color: g.color,
     } ) ),
   };
 }
@@ -134,6 +135,81 @@ function decideGhost( game, g ) {
         bestDist = dist;
         best = dir;
       }
+    }
+    g.dir = best;
+  } else if ( g.kind === 'ambusher' ) {
+    const px = Math.round( p.x );
+    const py = Math.round( p.y );
+    const pd = DIRS[ p.dir ];
+    const tx = px + pd.x * 4;
+    const ty = py + pd.y * 4;
+    let best = choices[ 0 ];
+    let bestDist = Infinity;
+    for ( const dir of choices ) {
+      const d = DIRS[ dir ];
+      const nx = g.x + d.x;
+      const ny = g.y + d.y;
+      const dist = Math.abs( nx - tx ) + Math.abs( ny - ty );
+      if ( dist < bestDist ) {
+        bestDist = dist;
+        best = dir;
+      }
+    }
+    g.dir = best;
+  } else if ( g.kind === 'flanker' ) {
+    const px = Math.round( p.x );
+    const py = Math.round( p.y );
+    const hunter = game.ghosts.find( ( gh ) => gh.kind === 'hunter' );
+    const hx = Math.round( hunter.x );
+    const hy = Math.round( hunter.y );
+    const tx = px + ( px - hx );
+    const ty = py + ( py - hy );
+    let best = choices[ 0 ];
+    let bestDist = Infinity;
+    for ( const dir of choices ) {
+      const d = DIRS[ dir ];
+      const nx = g.x + d.x;
+      const ny = g.y + d.y;
+      const dist = Math.abs( nx - tx ) + Math.abs( ny - ty );
+      if ( dist < bestDist ) {
+        bestDist = dist;
+        best = dir;
+      }
+    }
+    g.dir = best;
+  } else if ( g.kind === 'random' ) {
+    const px = Math.round( p.x );
+    const py = Math.round( p.y );
+    const gx = Math.round( g.x );
+    const gy = Math.round( g.y );
+    const manhattan = Math.abs( gx - px ) + Math.abs( gy - py );
+    let best = choices[ 0 ];
+    if ( manhattan > 8 ) {
+      let bestDist = Infinity;
+      for ( const dir of choices ) {
+        const d = DIRS[ dir ];
+        const nx = gx + d.x;
+        const ny = gy + d.y;
+        const dist = Math.abs( nx - px ) + Math.abs( ny - py );
+        if ( dist < bestDist ) {
+          bestDist = dist;
+          best = dir;
+        }
+      }
+    } else if ( manhattan < 8 ) {
+      let bestDist = -1;
+      for ( const dir of choices ) {
+        const d = DIRS[ dir ];
+        const nx = gx + d.x;
+        const ny = gy + d.y;
+        const dist = Math.abs( nx - px ) + Math.abs( ny - py );
+        if ( dist > bestDist ) {
+          bestDist = dist;
+          best = dir;
+        }
+      }
+    } else {
+      best = choices[ Math.floor( Math.random() * choices.length ) ];
     }
     g.dir = best;
   } else {
