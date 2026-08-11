@@ -10,8 +10,15 @@ const DIRS = {
 };
 const OPPOSITE = { left: 'right', right: 'left', up: 'down', down: 'up' };
 
-const PACMAN_SPEED = 0.125; // 1/8 celda/frame -> alinea cada 8 frames
-const GHOST_SPEED = 0.1;    // 1/10 celda/frame
+const PACMAN_SPEED = 1 / 12; // ~0.0833, 33% reduction, alinea cada 12 frames
+const GHOST_SPEED = 1 / 14;  // ~0.0714, 29% reduction, alinea cada 14 frames
+const SPEED_FACTOR = 0.7;
+const RELEASE_DELAYS = {
+  hunter: 0,      // Rojo: salida inmediata
+  ambusher: 300,  // Rosa: 5 segundos a 60fps
+  flanker: 600,   // Cyan: 10 segundos a 60fps
+  random: 900     // Naranja: 15 segundos a 60fps
+};
 
 // Crea una partida nueva. Copia MAZE (pristino) a game.grid para poder comer
 // dots sin destruir el original, y reiniciar.
