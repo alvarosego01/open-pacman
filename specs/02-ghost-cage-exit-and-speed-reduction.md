@@ -1,6 +1,6 @@
 # SPEC 02 — Salida de fantasmas del cage y reducción de velocidad
 
-> **Status:** Approved
+> **Status:** Implemented
 > **Depends on:** SPEC 01
 > **Date:** 2026-08-11
 > **Objective:** Solucionar el problema de fantasmas atrapados en el cage implementando liberación escalonada con movimiento sesgado hacia arriba, y reducir la velocidad del juego un 30%.
