@@ -16,7 +16,7 @@ const SPEED_FACTOR = 0.7;
 const POWER_PELLET_DURATION = 600;
 const POWER_PELLET_POINTS = 50;
 const GHOST_EAT_POINTS = 200;
-const PACMAN_POWERED_SPEED = PACMAN_SPEED * 1.15;
+const PACMAN_POWERED_SPEED = 1 / 10;
 const SCARED_BLINK_START = 480;
 const RELEASE_DELAYS = {
   hunter: 0,      // Rojo: salida inmediata
@@ -125,6 +125,7 @@ function movePacman( game ) {
       game.score += POWER_PELLET_POINTS;
       game.powerActive = true;
       game.powerTimer += POWER_PELLET_DURATION;
+      p.speed = PACMAN_POWERED_SPEED;
       game.ghosts.forEach( ( g ) => {
         if ( !g.inPen ) {
           g.scared = true;
@@ -306,6 +307,7 @@ function update( game ) {
     if ( game.powerTimer <= 0 ) {
       game.powerActive = false;
       game.powerTimer = 0;
+      game.pacman.speed = PACMAN_SPEED;
       game.ghosts.forEach( ( g ) => {
         g.scared = false;
         g.color = g.originalColor;
