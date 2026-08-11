@@ -119,6 +119,18 @@ function movePacman( game ) {
       game.score += 10;
       game.dotsRemaining--;
     }
+    // Comer Power Pellet.
+    if ( grid[ p.y ][ p.x ] === 4 ) {
+      grid[ p.y ][ p.x ] = 0;
+      game.score += POWER_PELLET_POINTS;
+      game.powerActive = true;
+      game.powerTimer += POWER_PELLET_DURATION;
+      game.ghosts.forEach( ( g ) => {
+        if ( !g.inPen ) {
+          g.scared = true;
+        }
+      } );
+    }
     // Si no puede seguir, se detiene en la celda.
     if ( !canMove( grid, p.x, p.y, p.dir, 'pacman' ) ) return;
   }
@@ -288,6 +300,19 @@ function collides( a, b ) {
 
 function update( game ) {
   movePacman( game );
+  
+  if ( game.powerActive ) {
+    game.powerTimer--;
+    if ( game.powerTimer <= 0 ) {
+      game.powerActive = false;
+      game.powerTimer = 0;
+      game.ghosts.forEach( ( g ) => {
+        g.scared = false;
+        g.color = g.originalColor;
+      } );
+    }
+  }
+  
   game.ghosts.forEach( ( g ) => {
     if ( g.releaseTimer > 0 ) {
       g.releaseTimer--;
