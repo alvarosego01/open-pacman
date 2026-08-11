@@ -162,6 +162,25 @@ function decideGhost( game, g ) {
     return;
   }
 
+  if ( g.scared ) {
+    const px = Math.round( p.x );
+    const py = Math.round( p.y );
+    let best = choices[ 0 ];
+    let bestDist = -1;
+    for ( const dir of choices ) {
+      const d = DIRS[ dir ];
+      const nx = g.x + d.x;
+      const ny = g.y + d.y;
+      const dist = Math.abs( nx - px ) + Math.abs( ny - py );
+      if ( dist > bestDist ) {
+        bestDist = dist;
+        best = dir;
+      }
+    }
+    g.dir = best;
+    return;
+  }
+
   if ( g.kind === 'hunter' ) {
     const px = Math.round( p.x );
     const py = Math.round( p.y );
@@ -286,12 +305,17 @@ function resetPositions( game ) {
   p.y = PACMAN_START.y;
   p.dir = 'left';
   p.nextDir = null;
+  p.speed = PACMAN_SPEED;
+  game.powerActive = false;
+  game.powerTimer = 0;
   game.ghosts.forEach( ( g, i ) => {
     g.x = GHOST_STARTS[ i ].x;
     g.y = GHOST_STARTS[ i ].y;
     g.dir = 'up';
     g.inPen = true;
     g.releaseTimer = RELEASE_DELAYS[ g.kind ];
+    g.scared = false;
+    g.color = g.originalColor;
   } );
 }
 
@@ -325,12 +349,23 @@ function update( game ) {
 
   for ( const g of game.ghosts ) {
     if ( !g.inPen && collides( game.pacman, g ) ) {
-      game.lives--;
-      if ( game.lives <= 0 ) {
-        game.state = 'lost';
-        return;
+      if ( g.scared ) {
+        game.score += GHOST_EAT_POINTS;
+        g.scared = false;
+        g.color = g.originalColor;
+        g.inPen = true;
+        g.releaseTimer = RELEASE_DELAYS[ g.kind ];
+        g.x = GHOST_STARTS.find( ( gs ) => gs.kind === g.kind ).x;
+        g.y = GHOST_STARTS.find( ( gs ) => gs.kind === g.kind ).y;
+        g.dir = 'up';
+      } else {
+        game.lives--;
+        if ( game.lives <= 0 ) {
+          game.state = 'lost';
+          return;
+        }
+        resetPositions( game );
       }
-      resetPositions( game );
       break;
     }
   }

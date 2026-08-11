@@ -168,7 +168,19 @@ function draw( ctx, game, frame ) {
   drawDoor( ctx, grid );
   drawDots( ctx, grid, frame );
   drawPacman( ctx, game.pacman, frame );
-  game.ghosts.forEach( ( g ) => drawGhost( ctx, g, g.color ) );
+  game.ghosts.forEach( ( g ) => {
+    let color = g.color;
+    if ( g.scared ) {
+      const blinking = game.powerTimer < SCARED_BLINK_START;
+      if ( blinking ) {
+        const blink = Math.floor( frame / 10 ) % 2 === 0;
+        color = blink ? '#0000ff' : '#ffffff';
+      } else {
+        color = '#0000ff';
+      }
+    }
+    drawGhost( ctx, g, color );
+  } );
   drawHUD( ctx, game, W );
 }
 
