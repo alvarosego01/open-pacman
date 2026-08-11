@@ -66,15 +66,27 @@ function drawDoor( ctx, grid ) {
   ctx.stroke();
 }
 
-function drawDots( ctx, grid ) {
+function drawDots( ctx, grid, frame ) {
   ctx.fillStyle = DOT_COLOR;
   for ( let y = 0; y < grid.length; y++ ) {
     for ( let x = 0; x < grid[ 0 ].length; x++ ) {
-      if ( grid[ y ][ x ] !== 2 ) continue;
+      const val = grid[ y ][ x ];
+      if ( val !== 2 && val !== 4 ) continue;
+      
       const { cx, cy } = cellCenter( x, y );
-      ctx.beginPath();
-      ctx.arc( cx, cy, 2.5, 0, Math.PI * 2 );
-      ctx.fill();
+      
+      if ( val === 2 ) {
+        ctx.beginPath();
+        ctx.arc( cx, cy, 2.5, 0, Math.PI * 2 );
+        ctx.fill();
+      } else if ( val === 4 ) {
+        const blink = Math.floor( frame / 10 ) % 2 === 0;
+        if ( blink ) {
+          ctx.beginPath();
+          ctx.arc( cx, cy, 10, 0, Math.PI * 2 );
+          ctx.fill();
+        }
+      }
     }
   }
 }
@@ -154,9 +166,21 @@ function draw( ctx, game, frame ) {
 
   drawWalls( ctx, grid );
   drawDoor( ctx, grid );
-  drawDots( ctx, grid );
+  drawDots( ctx, grid, frame );
   drawPacman( ctx, game.pacman, frame );
-  game.ghosts.forEach( ( g ) => drawGhost( ctx, g, g.color ) );
+  game.ghosts.forEach( ( g ) => {
+    let color = g.color;
+    if ( g.scared ) {
+      const blinking = game.powerTimer < SCARED_BLINK_START;
+      if ( blinking ) {
+        const blink = Math.floor( frame / 10 ) % 2 === 0;
+        color = blink ? '#0000ff' : '#ffffff';
+      } else {
+        color = '#0000ff';
+      }
+    }
+    drawGhost( ctx, g, color );
+  } );
   drawHUD( ctx, game, W );
 }
 

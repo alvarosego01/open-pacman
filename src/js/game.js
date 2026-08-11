@@ -13,6 +13,11 @@ const OPPOSITE = { left: 'right', right: 'left', up: 'down', down: 'up' };
 const PACMAN_SPEED = 1 / 12; // ~0.0833, 33% reduction, alinea cada 12 frames
 const GHOST_SPEED = 1 / 14;  // ~0.0714, 29% reduction, alinea cada 14 frames
 const SPEED_FACTOR = 0.7;
+const POWER_PELLET_DURATION = 600;
+const POWER_PELLET_POINTS = 50;
+const GHOST_EAT_POINTS = 200;
+const PACMAN_POWERED_SPEED = 1 / 10;
+const SCARED_BLINK_START = 480;
 const RELEASE_DELAYS = {
   hunter: 0,      // Rojo: salida inmediata
   ambusher: 300,  // Rosa: 5 segundos a 60fps
@@ -36,6 +41,8 @@ function createGame() {
     lives: 3,
     dotsRemaining: dots,
     grid,
+    powerTimer: 0,
+    powerActive: false,
     pacman: {
       x: PACMAN_START.x,
       y: PACMAN_START.y,
@@ -52,6 +59,8 @@ function createGame() {
       color: g.color,
       inPen: true,
       releaseTimer: RELEASE_DELAYS[ g.kind ],
+      scared: false,
+      originalColor: g.color,
     } ) ),
   };
 }
@@ -110,6 +119,19 @@ function movePacman( game ) {
       game.score += 10;
       game.dotsRemaining--;
     }
+    // Comer Power Pellet.
+    if ( grid[ p.y ][ p.x ] === 4 ) {
+      grid[ p.y ][ p.x ] = 0;
+      game.score += POWER_PELLET_POINTS;
+      game.powerActive = true;
+      game.powerTimer += POWER_PELLET_DURATION;
+      p.speed = PACMAN_POWERED_SPEED;
+      game.ghosts.forEach( ( g ) => {
+        if ( !g.inPen ) {
+          g.scared = true;
+        }
+      } );
+    }
     // Si no puede seguir, se detiene en la celda.
     if ( !canMove( grid, p.x, p.y, p.dir, 'pacman' ) ) return;
   }
@@ -137,6 +159,25 @@ function decideGhost( game, g ) {
     } else {
       g.dir = choices[ Math.floor( Math.random() * choices.length ) ];
     }
+    return;
+  }
+
+  if ( g.scared ) {
+    const px = Math.round( p.x );
+    const py = Math.round( p.y );
+    let best = choices[ 0 ];
+    let bestDist = -1;
+    for ( const dir of choices ) {
+      const d = DIRS[ dir ];
+      const nx = g.x + d.x;
+      const ny = g.y + d.y;
+      const dist = Math.abs( nx - px ) + Math.abs( ny - py );
+      if ( dist > bestDist ) {
+        bestDist = dist;
+        best = dir;
+      }
+    }
+    g.dir = best;
     return;
   }
 
@@ -264,12 +305,17 @@ function resetPositions( game ) {
   p.y = PACMAN_START.y;
   p.dir = 'left';
   p.nextDir = null;
+  p.speed = PACMAN_SPEED;
+  game.powerActive = false;
+  game.powerTimer = 0;
   game.ghosts.forEach( ( g, i ) => {
     g.x = GHOST_STARTS[ i ].x;
     g.y = GHOST_STARTS[ i ].y;
     g.dir = 'up';
     g.inPen = true;
     g.releaseTimer = RELEASE_DELAYS[ g.kind ];
+    g.scared = false;
+    g.color = g.originalColor;
   } );
 }
 
@@ -279,6 +325,20 @@ function collides( a, b ) {
 
 function update( game ) {
   movePacman( game );
+  
+  if ( game.powerActive ) {
+    game.powerTimer--;
+    if ( game.powerTimer <= 0 ) {
+      game.powerActive = false;
+      game.powerTimer = 0;
+      game.pacman.speed = PACMAN_SPEED;
+      game.ghosts.forEach( ( g ) => {
+        g.scared = false;
+        g.color = g.originalColor;
+      } );
+    }
+  }
+  
   game.ghosts.forEach( ( g ) => {
     if ( g.releaseTimer > 0 ) {
       g.releaseTimer--;
@@ -289,12 +349,23 @@ function update( game ) {
 
   for ( const g of game.ghosts ) {
     if ( !g.inPen && collides( game.pacman, g ) ) {
-      game.lives--;
-      if ( game.lives <= 0 ) {
-        game.state = 'lost';
-        return;
+      if ( g.scared ) {
+        game.score += GHOST_EAT_POINTS;
+        g.scared = false;
+        g.color = g.originalColor;
+        g.inPen = true;
+        g.releaseTimer = RELEASE_DELAYS[ g.kind ];
+        g.x = GHOST_STARTS.find( ( gs ) => gs.kind === g.kind ).x;
+        g.y = GHOST_STARTS.find( ( gs ) => gs.kind === g.kind ).y;
+        g.dir = 'up';
+      } else {
+        game.lives--;
+        if ( game.lives <= 0 ) {
+          game.state = 'lost';
+          return;
+        }
+        resetPositions( game );
       }
-      resetPositions( game );
       break;
     }
   }
