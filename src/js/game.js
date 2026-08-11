@@ -13,6 +13,11 @@ const OPPOSITE = { left: 'right', right: 'left', up: 'down', down: 'up' };
 const PACMAN_SPEED = 1 / 12; // ~0.0833, 33% reduction, alinea cada 12 frames
 const GHOST_SPEED = 1 / 14;  // ~0.0714, 29% reduction, alinea cada 14 frames
 const SPEED_FACTOR = 0.7;
+const POWER_PELLET_DURATION = 600;
+const POWER_PELLET_POINTS = 50;
+const GHOST_EAT_POINTS = 200;
+const PACMAN_POWERED_SPEED = PACMAN_SPEED * 1.15;
+const SCARED_BLINK_START = 480;
 const RELEASE_DELAYS = {
   hunter: 0,      // Rojo: salida inmediata
   ambusher: 300,  // Rosa: 5 segundos a 60fps
@@ -36,6 +41,8 @@ function createGame() {
     lives: 3,
     dotsRemaining: dots,
     grid,
+    powerTimer: 0,
+    powerActive: false,
     pacman: {
       x: PACMAN_START.x,
       y: PACMAN_START.y,
@@ -52,6 +59,8 @@ function createGame() {
       color: g.color,
       inPen: true,
       releaseTimer: RELEASE_DELAYS[ g.kind ],
+      scared: false,
+      originalColor: g.color,
     } ) ),
   };
 }
