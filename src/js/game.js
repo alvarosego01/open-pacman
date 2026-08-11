@@ -251,6 +251,11 @@ function moveGhost( game, g ) {
   g.x += d.x * g.speed;
   g.y += d.y * g.speed;
   wrapTunnel( g, width );
+
+  // Detectar salida del cage
+  if ( g.inPen && g.y < 13 ) {
+    g.inPen = false;
+  }
 }
 
 function resetPositions( game ) {
