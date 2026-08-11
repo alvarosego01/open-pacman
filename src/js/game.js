@@ -130,6 +130,16 @@ function decideGhost( game, g ) {
   // Sin salida (callejon): permitir el giro de 180.
   const choices = options.length ? options : [ '' + OPPOSITE[ g.dir ] ];
 
+  // Movimiento sesgado hacia arriba cuando está en el cage
+  if ( g.inPen ) {
+    if ( choices.includes( 'up' ) && Math.random() < 0.6 ) {
+      g.dir = 'up';
+    } else {
+      g.dir = choices[ Math.floor( Math.random() * choices.length ) ];
+    }
+    return;
+  }
+
   if ( g.kind === 'hunter' ) {
     const px = Math.round( p.x );
     const py = Math.round( p.y );
