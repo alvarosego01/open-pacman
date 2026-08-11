@@ -50,6 +50,8 @@ function createGame() {
       speed: GHOST_SPEED,
       kind: g.kind,
       color: g.color,
+      inPen: true,
+      releaseTimer: RELEASE_DELAYS[ g.kind ],
     } ) ),
   };
 }
